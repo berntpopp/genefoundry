@@ -1042,5 +1042,237 @@ export const SOURCE_DETAILS: SourceDetail[] = [
       limitation:
         'Editorial review of the released integration documentation; no hosted query through GeneFoundry was verified.'
     }
+  },
+  {
+    namespace: 'civic',
+    summary:
+      'Look up curated somatic variant clinical evidence items, molecular profiles and AMP/ASCO/CAP assertions in CIViC.',
+    tasks: [
+      'Resolve a gene and variant to simple or complex CIViC molecular profiles',
+      'Inspect curated evidence items and AMP/ASCO/CAP, oncogenicity and ACMG assertions',
+      'Review assembly-labelled variant coordinates, ClinVar IDs and supporting publications'
+    ],
+    aliases: [
+      'CIViC',
+      'CIViCdb',
+      'somatic variant',
+      'cancer actionability',
+      'AMP/ASCO/CAP',
+      'oncogenicity'
+    ],
+    identifiers: [
+      'Gene symbol and variant name (e.g. BRAF V600E)',
+      'CIViC molecular profile, evidence (EID) or assertion (AID) identifier',
+      'ClinGen Allele Registry CAID, ClinVar ID or HGVS notation',
+      'Disease Ontology (DOID) identifier'
+    ],
+    dataVersion:
+      'Live CIViC GraphQL API without a local snapshot; each response states the latest monthly CIViC release and retrieval time.',
+    limitations: [
+      'Simple and complex molecular profiles are kept separate; evidence on a combined profile applies only to that combination.',
+      'Actionability (AMP/ASCO/CAP), oncogenicity (ClinGen/CGC/VICC) and germline pathogenicity (ACMG/AMP) are distinct axes and are not a clinical actionability report.',
+      'An empty search result means no CIViC evidence was found, not that a variant is non-actionable or benign.',
+      'Primary CIViC coordinates are often GRCh37; retain the assembly label on every coordinate and HGVS string.'
+    ],
+    terms: [
+      {
+        label: 'CIViC data licence (CC0 1.0) and citation in integration documentation',
+        url: 'https://github.com/berntpopp/civic-link#data--provenance'
+      },
+      {
+        label: 'Krysiak et al. 2023, Nucleic Acids Research (CIViCdb)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/36373660/'
+      }
+    ],
+    review: {
+      reviewedAt: '2026-12-02',
+      sources: [
+        {
+          label: 'Integration documentation (civic-link v0.3.1)',
+          url: 'https://github.com/berntpopp/civic-link/blob/v0.3.1/README.md'
+        },
+        {
+          label: 'CIViC knowledgebase',
+          url: 'https://civicdb.org/'
+        }
+      ],
+      limitation:
+        'Editorial review of the released integration documentation; no hosted query through GeneFoundry was verified.'
+    }
+  },
+  {
+    namespace: 'cbioportal',
+    summary:
+      'Explore per-study somatic gene alteration frequencies with profiled sample denominators from cBioPortal and recurrent Cancer Hotspots v2/3D annotations.',
+    tasks: [
+      'Check per-study mutation, protein-change and CNA frequencies with profiled sample denominators',
+      'Search public cancer genomics studies and OncoTree cancer types with per-study licence and citation metadata',
+      'Query whether a gene or protein residue is a recurrent Cancer Hotspots v2 or 3D hotspot'
+    ],
+    aliases: [
+      'cBioPortal',
+      'Cancer Hotspots',
+      'somatic prevalence',
+      'cancer genomics',
+      'OncoTree',
+      'mutation hotspot'
+    ],
+    identifiers: [
+      'Gene symbol (e.g. KRAS, BRAF, TP53)',
+      'Protein change or residue (e.g. G12C, R175H)',
+      'cBioPortal study identifier (e.g. luad_tcga_pan_can_atlas_2018)',
+      'OncoTree cancer type code (e.g. luad)'
+    ],
+    dataVersion:
+      'Live public cBioPortal API (reporting portal dbVersion per response) plus bundled Cancer Hotspots v2 + 3D snapshot (ODbL 1.0).',
+    limitations: [
+      'Frequencies are reported per study over samples profiled for that gene and must not be summed across overlapping cohorts.',
+      'Prevalence and hotspot status do not establish oncogenicity or clinical actionability in a patient.',
+      'Studies with non-commercial or no-derivatives licences are excluded by default and flagged when explicitly requested.',
+      'Expression matrices, copy-number segments, clinical tables and sample- or patient-level rows are outside this integration’s scope.'
+    ],
+    terms: [
+      {
+        label:
+          'Data licences (ODbL 1.0), per-study terms and citations in integration documentation',
+        url: 'https://github.com/berntpopp/cbioportal-link#data--provenance'
+      },
+      {
+        label: 'cBioPortal llms.txt usage policy',
+        url: 'https://www.cbioportal.org/llms.txt'
+      },
+      {
+        label: 'de Bruijn et al. 2023, Cancer Research (cBioPortal)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/37668528/'
+      }
+    ],
+    review: {
+      reviewedAt: '2026-12-02',
+      sources: [
+        {
+          label: 'Integration documentation (cbioportal-link v0.4.0)',
+          url: 'https://github.com/berntpopp/cbioportal-link/blob/v0.4.0/README.md'
+        },
+        {
+          label: 'cBioPortal for Cancer Genomics',
+          url: 'https://www.cbioportal.org/'
+        }
+      ],
+      limitation:
+        'Editorial review of the released integration documentation; no hosted query through GeneFoundry was verified.'
+    }
+  },
+  {
+    namespace: 'opentargets',
+    summary:
+      'Explore target tractability, ChEMBL drugs and clinical candidates, disease-to-target rankings and target–disease evidence from the Open Targets Platform.',
+    tasks: [
+      'Resolve a gene symbol, alias, HGNC ID or Ensembl gene ID to an Open Targets target',
+      'Inspect modality tractability buckets and ChEMBL drugs or clinical candidates for a target',
+      'Rank targets for a disease or inspect target–disease evidence from reviewed open datasources'
+    ],
+    aliases: [
+      'Open Targets',
+      'Open Targets Platform',
+      'target tractability',
+      'drug candidates',
+      'ChEMBL',
+      'IntOGen'
+    ],
+    identifiers: [
+      'Gene symbol, alias, HGNC ID or Ensembl gene ID (ENSG)',
+      'Disease name or EFO / MONDO identifier (e.g. MONDO_0005105)',
+      'Datasource identifier from the integration allowlist'
+    ],
+    dataVersion:
+      'Live Open Targets Platform GraphQL API without a local snapshot; each response states meta.dataVersion and retrieval time.',
+    limitations: [
+      'Evidence and association scores come only from a reviewed datasource allowlist; restricted or mixed-licence sources such as COSMIC Cancer Gene Census and Europe PMC are excluded and recomputed at weight 0.',
+      'A zero-row answer means no Open Targets data were found under the allowlist, not that a target is undruggable or unrelated to disease.',
+      'Target coordinates and variant identifiers are GRCh38; clinical trial reports are bounded and not a clinical treatment recommendation.',
+      'Requests are rate-limited to respect the shared GraphQL API, and results depend on Open Targets availability.'
+    ],
+    terms: [
+      {
+        label:
+          'Open Targets data licence (CC0 1.0), ChEMBL terms and citation in integration documentation',
+        url: 'https://github.com/berntpopp/opentargets-link#data--provenance'
+      },
+      {
+        label: 'Buniello et al. 2025, Nucleic Acids Research (Open Targets Platform)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/39657122/'
+      }
+    ],
+    review: {
+      reviewedAt: '2026-12-02',
+      sources: [
+        {
+          label: 'Integration documentation (opentargets-link v0.3.1)',
+          url: 'https://github.com/berntpopp/opentargets-link/blob/v0.3.1/README.md'
+        },
+        {
+          label: 'Open Targets Platform',
+          url: 'https://platform.opentargets.org/'
+        }
+      ],
+      limitation:
+        'Editorial review of the released integration documentation; no hosted query through GeneFoundry was verified.'
+    }
+  },
+  {
+    namespace: 'moalmanac',
+    summary:
+      'Look up regulatory approvals of biomarker-directed cancer therapies across FDA, EMA, Health Canada, Ireland HSE and HPRA from Molecular Oncology Almanac 2.0.',
+    tasks: [
+      'Search approved biomarker–therapy pairs by gene, biomarker, disease, therapy or regulatory agency',
+      'Inspect a specific regulatory indication with its label version date, agency history and fenced label text',
+      'Browse the curated biomarker vocabulary and per-agency approval counts'
+    ],
+    aliases: [
+      'MOAlmanac',
+      'Molecular Oncology Almanac',
+      'FDA oncology approval',
+      'EMA oncology approval',
+      'biomarker therapy'
+    ],
+    identifiers: [
+      'Gene symbol, HGNC, Ensembl or NCBI Gene ID (e.g. KRAS, ERBB2/HER2)',
+      'Biomarker name or type (e.g. BRAF V600E, Gene fusion)',
+      'Disease name, NCIt or OncoTree label',
+      'Therapy name or regulatory agency (FDA, EMA, HC, HSE, HPRA)'
+    ],
+    dataVersion:
+      'Pinned snapshot of vanallenlab/moalmanac-db release v.2026-11-05 (commit 719ba8a5), as bundled in moalmanac-link v0.4.0.',
+    limitations: [
+      'Every record states that a regulatory label or reimbursement decision exists; it is not clinical decision support and MOAlmanac is not validated for clinical use.',
+      'MOAlmanac is a curated subset that can lag behind regulatory agencies; zero results mean no approval was found in the snapshot, not that a therapy is unapproved.',
+      'Scope covers regulatory approval statements predicting sensitivity only; use CIViC for trial, guideline, resistance or prognostic literature evidence.',
+      'The snapshot is bundled at build time and preserves known upstream defects verbatim with explicit known_defects annotations.'
+    ],
+    terms: [
+      {
+        label: 'MOAlmanac data licence (CC BY 4.0) and citation in integration documentation',
+        url: 'https://github.com/berntpopp/moalmanac-link#data--provenance'
+      },
+      {
+        label: 'vanallenlab/moalmanac-db Zenodo release record',
+        url: 'https://doi.org/10.5281/zenodo.23986188'
+      }
+    ],
+    review: {
+      reviewedAt: '2026-12-02',
+      sources: [
+        {
+          label: 'Integration documentation (moalmanac-link v0.4.0)',
+          url: 'https://github.com/berntpopp/moalmanac-link/blob/v0.4.0/README.md'
+        },
+        {
+          label: 'Molecular Oncology Almanac',
+          url: 'https://moalmanac.org/'
+        }
+      ],
+      limitation:
+        'Editorial review of the released integration documentation and bundled data pin; no hosted query through GeneFoundry was verified.'
+    }
   }
 ]

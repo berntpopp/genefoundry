@@ -108,16 +108,6 @@ export const SERVERS: ServerEntry[] = [
     sampleTool: 'orphanet_resolve_disease'
   },
   {
-    namespace: 'clingen',
-    domain: 'Gene–disease curation',
-    source: 'ClinGen',
-    sourceUrl: 'https://clinicalgenome.org/',
-    tools: getToolCount('clingen'),
-    repo: 'berntpopp/clingen-link',
-    category: 'gene-disease',
-    sampleTool: 'clingen_get_gene_validity'
-  },
-  {
     namespace: 'hpo',
     domain: 'Phenotype ontology & associations',
     source: 'Human Phenotype Ontology',
@@ -126,6 +116,16 @@ export const SERVERS: ServerEntry[] = [
     repo: 'berntpopp/hpo-link',
     category: 'ontology',
     sampleTool: 'hpo_resolve_term'
+  },
+  {
+    namespace: 'clingen',
+    domain: 'Gene–disease curation',
+    source: 'ClinGen',
+    sourceUrl: 'https://clinicalgenome.org/',
+    tools: getToolCount('clingen'),
+    repo: 'berntpopp/clingen-link',
+    category: 'gene-disease',
+    sampleTool: 'clingen_get_gene_validity'
   },
   {
     namespace: 'mavedb',
@@ -218,6 +218,16 @@ export const SERVERS: ServerEntry[] = [
     sampleTool: 'stringdb_get_interaction_partners'
   },
   {
+    namespace: 'civic',
+    domain: 'Somatic variant clinical evidence & AMP/ASCO/CAP assertions',
+    source: 'CIViC',
+    sourceUrl: 'https://civicdb.org/',
+    tools: getToolCount('civic'),
+    repo: 'berntpopp/civic-link',
+    category: 'variant',
+    sampleTool: 'civic_search_molecular_profiles'
+  },
+  {
     namespace: 'gtex',
     domain: 'Tissue expression',
     source: 'GTEx Portal',
@@ -246,6 +256,46 @@ export const SERVERS: ServerEntry[] = [
     repo: 'berntpopp/panelapp-link',
     category: 'gene-disease',
     sampleTool: 'panelapp_search_panels'
+  },
+  {
+    namespace: 'cbioportal',
+    domain: 'Cancer genomics mutation prevalence & hotspots',
+    source: 'cBioPortal',
+    sourceUrl: 'https://www.cbioportal.org/',
+    tools: getToolCount('cbioportal'),
+    repo: 'berntpopp/cbioportal-link',
+    category: 'variant',
+    sampleTool: 'cbioportal_get_gene_alteration_frequency'
+  },
+  {
+    namespace: 'clinvar',
+    domain: 'Variant clinical significance',
+    source: 'ClinVar',
+    sourceUrl: 'https://www.ncbi.nlm.nih.gov/clinvar/',
+    tools: getToolCount('clinvar'),
+    repo: 'berntpopp/clinvar-link',
+    category: 'variant',
+    sampleTool: 'clinvar_get_variant'
+  },
+  {
+    namespace: 'pgscatalog',
+    domain: 'Polygenic scores, traits & performance metrics',
+    source: 'PGS Catalog',
+    sourceUrl: 'https://www.pgscatalog.org/',
+    tools: getToolCount('pgscatalog'),
+    repo: 'berntpopp/pgscatalog-link',
+    category: 'expression-models',
+    sampleTool: 'pgscatalog_search_scores'
+  },
+  {
+    namespace: 'ucsc',
+    domain: 'Genome region tracks & reference sequence',
+    source: 'UCSC Genome Browser',
+    sourceUrl: 'https://genome.ucsc.edu/',
+    tools: getToolCount('ucsc'),
+    repo: 'berntpopp/ucsc-link',
+    category: 'gene-protein',
+    sampleTool: 'ucsc_get_region_annotations'
   },
   {
     namespace: 'autopvs1',
@@ -278,24 +328,14 @@ export const SERVERS: ServerEntry[] = [
     sampleTool: 'vep_annotate_variant'
   },
   {
-    namespace: 'pgscatalog',
-    domain: 'Polygenic scores, traits & performance metrics',
-    source: 'PGS Catalog',
-    sourceUrl: 'https://www.pgscatalog.org/',
-    tools: getToolCount('pgscatalog'),
-    repo: 'berntpopp/pgscatalog-link',
-    category: 'expression-models',
-    sampleTool: 'pgscatalog_search_scores'
-  },
-  {
-    namespace: 'clinvar',
-    domain: 'Variant clinical significance',
-    source: 'ClinVar',
-    sourceUrl: 'https://www.ncbi.nlm.nih.gov/clinvar/',
-    tools: getToolCount('clinvar'),
-    repo: 'berntpopp/clinvar-link',
-    category: 'variant',
-    sampleTool: 'clinvar_get_variant'
+    namespace: 'opentargets',
+    domain: 'Target tractability, drug candidates & target-disease evidence',
+    source: 'Open Targets Platform',
+    sourceUrl: 'https://platform.opentargets.org/',
+    tools: getToolCount('opentargets'),
+    repo: 'berntpopp/opentargets-link',
+    category: 'gene-disease',
+    sampleTool: 'opentargets_resolve_target'
   },
   {
     namespace: 'litvar',
@@ -308,16 +348,6 @@ export const SERVERS: ServerEntry[] = [
     sampleTool: 'litvar_get_variant_literature'
   },
   {
-    namespace: 'ucsc',
-    domain: 'Genome region tracks & reference sequence',
-    source: 'UCSC Genome Browser',
-    sourceUrl: 'https://genome.ucsc.edu/',
-    tools: getToolCount('ucsc'),
-    repo: 'berntpopp/ucsc-link',
-    category: 'gene-protein',
-    sampleTool: 'ucsc_get_region_annotations'
-  },
-  {
     namespace: 'strchive',
     domain: 'Tandem-repeat disease loci & repeat ranges',
     source: 'STRchive',
@@ -326,6 +356,16 @@ export const SERVERS: ServerEntry[] = [
     repo: 'berntpopp/strchive-link',
     category: 'gene-disease',
     sampleTool: 'strchive_search_loci'
+  },
+  {
+    namespace: 'moalmanac',
+    domain: 'Regulatory approvals for cancer biomarker-therapy pairs',
+    source: 'Molecular Oncology Almanac',
+    sourceUrl: 'https://moalmanac.org/',
+    tools: getToolCount('moalmanac'),
+    repo: 'berntpopp/moalmanac-link',
+    category: 'gene-disease',
+    sampleTool: 'moalmanac_search_approvals'
   },
   {
     namespace: 'mitomap',
