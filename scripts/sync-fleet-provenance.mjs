@@ -14,7 +14,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import prettier from 'prettier'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -22,13 +22,7 @@ const ROOT = resolve(__dirname, '..')
 const PROVENANCE_PATH = resolve(ROOT, 'src/data/fleet-provenance.json')
 const SERVERS_PATH = resolve(ROOT, 'src/data/servers.ts')
 
-const args = process.argv.slice(2)
-const checkOnly = args.includes('--check')
-const shouldFetch = args.includes('--fetch')
-const routerFileIdx = args.indexOf('--router-file')
-const routerFile = routerFileIdx !== -1 ? args[routerFileIdx + 1] : null
-
-async function getProvenancePayload() {
+async function getProvenancePayload({ routerFile, shouldFetch, provenancePath }) {
   if (routerFile) {
     console.log(`Reading provenance from local router file: ${routerFile}`)
     return JSON.parse(readFileSync(resolve(process.cwd(), routerFile), 'utf8'))
@@ -42,7 +36,7 @@ async function getProvenancePayload() {
     }
     return await response.json()
   }
-  return JSON.parse(readFileSync(PROVENANCE_PATH, 'utf8'))
+  return JSON.parse(readFileSync(provenancePath, 'utf8'))
 }
 
 function validatePayload(payload) {
@@ -79,13 +73,30 @@ function validatePayload(payload) {
   return { total_backends, total_tools, backends: payload.backends }
 }
 
-async function main() {
-  const payload = await getProvenancePayload()
+export async function syncFleetProvenance({
+  checkOnly = false,
+  shouldFetch = false,
+  routerFile = null,
+  provenancePath = PROVENANCE_PATH,
+  serversPath = SERVERS_PATH
+} = {}) {
+  const payload = await getProvenancePayload({ routerFile, shouldFetch, provenancePath })
   const { total_backends, total_tools, backends } = validatePayload(payload)
 
   console.log(`Canonical fleet provenance: ${total_backends} backends, ${total_tools} tools.`)
 
-  const serversModule = await import(SERVERS_PATH)
+  // Write validated provenance before importing servers.ts, which reads fleet-provenance.json at load time.
+  if (!checkOnly && (shouldFetch || routerFile)) {
+    const prettierConfig = await prettier.resolveConfig(provenancePath)
+    const formatted = await prettier.format(JSON.stringify(payload, null, 2), {
+      ...prettierConfig,
+      filepath: provenancePath
+    })
+    writeFileSync(provenancePath, formatted, 'utf8')
+    console.log(`Updated ${provenancePath} from source.`)
+  }
+
+  const serversModule = await import(pathToFileURL(serversPath).href)
   const servers = serversModule.SERVERS
   const serverCount = serversModule.SERVER_COUNT
   const toolCount = serversModule.TOOL_COUNT
@@ -128,25 +139,22 @@ async function main() {
   }
 
   if (errors.length > 0) {
-    console.error('Provenance alignment errors found:')
-    for (const err of errors) console.error(` - ${err}`)
-    process.exit(1)
-  }
-
-  if (!checkOnly && (shouldFetch || routerFile)) {
-    const prettierConfig = await prettier.resolveConfig(PROVENANCE_PATH)
-    const formatted = await prettier.format(JSON.stringify(payload, null, 2), {
-      ...prettierConfig,
-      filepath: PROVENANCE_PATH
-    })
-    writeFileSync(PROVENANCE_PATH, formatted, 'utf8')
-    console.log(`Updated ${PROVENANCE_PATH} from source.`)
+    const detail = errors.map((err) => ` - ${err}`).join('\n')
+    throw new Error(`Provenance alignment errors found:\n${detail}`)
   }
 
   console.log('OK: Catalog inventory matches canonical fleet provenance with zero drift.')
 }
 
-main().catch((err) => {
-  console.error(`Error: ${err.message}`)
-  process.exit(1)
-})
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2)
+  const checkOnly = args.includes('--check')
+  const shouldFetch = args.includes('--fetch')
+  const routerFileIdx = args.indexOf('--router-file')
+  const routerFile = routerFileIdx !== -1 ? args[routerFileIdx + 1] : null
+
+  syncFleetProvenance({ checkOnly, shouldFetch, routerFile }).catch((err) => {
+    console.error(`Error: ${err.message}`)
+    process.exit(1)
+  })
+}
