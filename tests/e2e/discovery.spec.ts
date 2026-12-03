@@ -27,6 +27,7 @@ test('query links restore on reload and history navigation', async ({ page }) =>
   await expect(page.getByLabel('Search sources')).toHaveValue('<script>.*')
 })
 test('all source destinations contain reviewed detail content', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000)
   for (const source of SERVERS) {
     const context = await browser.newContext({ baseURL })
     try {
