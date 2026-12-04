@@ -49,3 +49,23 @@ cmp --silent "$expected_body" "$body"
 test "$(tr -d '\r' < "$body")" = "OK"
 test "$(grep -ic '^content-type:' "$headers")" -eq 1
 grep -Eiq '^content-type:[[:space:]]*text/plain([;[:space:]]|$)' "$headers"
+
+# A status line proves the request reached the access log. Check both container streams.
+marker='site-privacy-test-marker'
+for route_status in "/?q=$marker:200" "/missing-$marker/:404" "/.hidden-$marker:403"; do
+    path="${route_status%:*}"
+    status="${route_status##*:}"
+    actual="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+        --dump-header "$headers" --user-agent "$marker" --referer "https://example.test/$marker" \
+        "http://127.0.0.1:$port$path")"
+    test "$actual" = "$status"
+    grep -Eiq '^referrer-policy:[[:space:]]*no-referrer[[:space:]]*$' "$headers"
+done
+docker logs "$container" > "$tmpdir/container.log" 2>&1
+for status in 200 404 403; do
+    grep -Fxq "site_status=$status" "$tmpdir/container.log"
+done
+if grep -Fq "$marker" "$tmpdir/container.log"; then
+    echo 'A synthetic request marker reached the container log.' >&2
+    exit 1
+fi
