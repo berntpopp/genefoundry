@@ -8,7 +8,7 @@ dockerfile='docker/Dockerfile'
 test -f "$release"
 test -f "$dockerfile"
 
-node_base='node:24-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1'
+node_base='node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f'
 nginx_base='fholzer/nginx-brotli:v1.31.8@sha256:84a338ad4d47a31104bc363c045d396a0c7d6d380d63b93cdb91408b0a6e24c2'
 frontend='# syntax=docker/dockerfile:1.11@sha256:10c699f1b6c8bdc8f6b4ce8974855dd8542f1768c26eb240237b8f1c9c6c9976'
 
